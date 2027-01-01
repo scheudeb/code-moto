@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Code moto ETM</title>
+<meta name="claude:search" content="Application gratuite de révision du code moto (ETM). On s'entraîne par thème avec correction immédiate, on passe un examen blanc chronométré de 40 questions, on reprend ses erreurs et on relit les chiffres clés. Des mises en situation en photo, que l'on agrandit, et en scènes animées vues du guidon. Présentation en panneaux routiers bleus. Autres noms : quiz code de la route moto, QCM permis A1 A2.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1524);--ink:light-dark(#111c2c,#eef3fa);--soft:light-dark(#eef2f8,#16243a);--line:light-dark(#8495ad,#5d7190);--mute:light-dark(#47566b,#b3c0d3);--blue:#0a4da2;--link:light-dark(#0a4da2,#8fbcff);--ok:light-dark(#0b6b3a,#6fdc9f);--okbg:light-dark(#dff5e8,#0f3a26);--ko:light-dark(#b3131f,#ff9a9f);--kobg:light-dark(#fde6e7,#47171c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Overpass,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+main{max-width:860px;margin:auto;padding:20px 16px 56px}
+h1,h2{line-height:1.1;margin:0;font-weight:800}h1{font-size:clamp(32px,6vw,44px)}h2{font-size:24px;margin:36px 0 12px}
+p{margin:10px 0;max-width:68ch}small,.mute{color:var(--mute);font-size:15px}a{color:var(--link)}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border-radius:8px;border:2px solid var(--line);background:none;padding:8px 16px}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #f2b600;outline-offset:3px}
+button:disabled{opacity:.45;cursor:default}
+.go{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.row.end{justify-content:space-between}
+.sign{background:var(--blue);color:#fff;border-radius:18px;padding:8px;margin-top:20px}
+.sign>div{border:3px solid #fff;border-radius:12px;padding:6px clamp(14px,4vw,28px)}
+.sign button{display:flex;width:100%;align-items:center;gap:16px;text-align:left;border:0;border-radius:0;padding:20px 0;color:#fff}
+.sign button+button{border-top:3px solid #fff}
+.sign b{display:block;font-size:clamp(24px,5.5vw,36px);line-height:1.1}.sign span{flex:1}.sign i{font-style:normal;font-weight:800;font-size:clamp(28px,6vw,42px)}
+.sign svg{width:34px;flex:none}.sign button:hover b{text-decoration:underline;text-underline-offset:5px}
+.list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px}
+.list button{text-align:left;padding:12px 16px;background:var(--soft);border-color:transparent}.list button:hover{border-color:var(--link)}
+.list b,.list small{display:block}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:#1f9d5b}
+.q{font-size:clamp(21px,4vw,27px);font-weight:600;line-height:1.3;margin:18px 0}
+.fig{display:block;width:150px;margin:20px auto}
+.ans{display:grid;gap:10px;margin:18px 0}
+.ans button{display:flex;gap:14px;align-items:center;text-align:left;padding:12px 16px}
+.ans b{flex:none;width:32px;height:32px;border-radius:6px;display:grid;place-items:center;background:var(--soft)}
+.ans span{flex:1}.ans em{font-style:normal;font-weight:600;font-size:15px}
+.ans [aria-pressed=true]{border-color:var(--link);background:var(--soft)}.ans [aria-pressed=true] b{background:var(--blue);color:#fff}
+.ans button:disabled{opacity:1}.ans .ok{border-color:var(--ok);background:var(--okbg)}.ans .ko{border-color:var(--ko);background:var(--kobg)}
+.exp{background:var(--soft);border-radius:10px;padding:14px 18px;margin:16px 0}.exp p{margin:4px 0}
+.good{color:var(--ok)}.bad{color:var(--ko)}
+.time{font-weight:800;font-size:22px;font-variant-numeric:tabular-nums}
+.score{font-size:clamp(64px,16vw,112px);font-weight:800;line-height:1;margin:16px 0 6px}
+dl{margin:0}dt{overflow-wrap:anywhere}dl div{display:flex;justify-content:space-between;gap:20px;padding:10px 0;border-bottom:1px solid var(--line)}dd{margin:0;font-weight:800;text-align:right}
+details{border-bottom:1px solid var(--line);padding:12px 0}summary{cursor:pointer;min-height:28px}
+.view{position:relative;margin:18px 0 0;border-radius:12px;overflow:hidden;background:#10161e}
+.view img,.view canvas{display:block;width:100%;height:auto;max-height:62vh;object-fit:contain}
+.view .tap{display:block;width:100%;padding:0;border:0;border-radius:0;cursor:zoom-in}
+.view .over{position:absolute;right:10px;bottom:10px;background:#0b1524;color:#fff;border-color:#fff}
+.cred{font-size:13px;color:var(--mute);margin:6px 0 0}
+dialog{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:#05080d;color:#fff;overflow:hidden}
+dialog::backdrop{background:#05080d}
+#stage{position:absolute;inset:0;touch-action:none;cursor:grab;overflow:hidden}
+#stage img{width:100%;height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none;transform-origin:0 0;pointer-events:none}
+.tools{position:absolute;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom,0px));display:flex;justify-content:center;gap:10px}
+.tools button{background:#0b1524;color:#fff;border-color:#fff;min-width:52px;font-weight:600}
+</style>
+</head>
+<body>
+<main id="app"><h1>Code moto ETM</h1><p>Chargement des questions…</p></main>
+<dialog id="zoom" aria-label="Photo agrandie"><div id="stage"><img id="zimg" alt=""></div><div class="tools"><button id="zout" aria-label="Réduire">−</button><button id="zin" aria-label="Agrandir">+</button><button id="zclose">Fermer</button></div></dialog>
+<script src="questions.js"></script>
+<script src="credits.js"></script>
+<script src="films.js"></script>
+<script>
+{
+const app = document.getElementById("app");
+const EXAM = 40, FILM_N = 8, PHOTO_N = 14, PASS = 35, SECONDS = 30, KEY = "code-moto-etm-v1";
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+
+// ---- Sauvegarde sur l'appareil ----
+let store = { stats: {}, exams: [], run: null };
+try { store = Object.assign(store, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch {} };
+
+const byId = new Map(QUESTIONS.map(q => [q[1], q]));
+if (store.run && !store.run.items.every(i => byId.has(i.id))) store.run = null;
+
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const isOk = i => { const ok = byId.get(i.id)[2]; return i.pick.length === ok.length && i.pick.every(p => ok.includes(p)); };
+const errors = () => QUESTIONS.filter(q => store.stats[q[1]]?.last === 0);
+
+// Les questions jamais vues ou les moins vues sortent en premier.
+const fresh = list => shuffle(list).sort((a, b) => (store.stats[a[1]]?.n || 0) - (store.stats[b[1]]?.n || 0));
+
+const kind = q => q[5]?.startsWith("film:") ? "film" : q[5]?.startsWith("photo:") ? "photo" : "text";
+const ref = q => q[5].split(":")[1];
+
+// Tirage d'examen : des scènes animées, des photos, puis des questions réparties selon les thèmes.
+function drawExam() {
+  const rest = QUESTIONS.filter(q => kind(q) === "text"), need = EXAM - FILM_N - PHOTO_N;
+  const parts = Object.keys(THEMES).map(t => {
+    const list = fresh(rest.filter(q => q[0] === t)), share = list.length * need / rest.length;
+    return { list, n: Math.floor(share), rest: share % 1 };
+  });
+  let left = need - parts.reduce((s, p) => s + p.n, 0);
+  for (const p of [...parts].sort((a, b) => b.rest - a.rest)) if (left-- > 0) p.n++;
+  const some = (k, n) => fresh(QUESTIONS.filter(q => kind(q) === k)).slice(0, n);
+  return shuffle([...some("film", FILM_N), ...some("photo", PHOTO_N), ...parts.flatMap(p => p.list.slice(0, p.n))]);
+}
+
+// ---- Panneaux ----
+const tri = s => `<path d="M60 10 112 102H8Z" fill="#fff" stroke="#d0121b" stroke-width="11" stroke-linejoin="round"/>${s}`;
+const ring = (fill, s) => `<circle cx="60" cy="60" r="50" fill="${fill}" stroke="#d0121b" stroke-width="11"/>${s}`;
+const txt = (x, y, size, t, c = "#111") => `<text x="${x}" y="${y}" font-size="${size}" font-weight="800" text-anchor="middle" fill="${c}" font-family="Overpass,Arial,sans-serif">${t}</text>`;
+const black = d => `<path d="${d}" fill="none" stroke="#111" stroke-width="8"/>`;
+const diamond = s => `<path d="M60 6 114 60 60 114 6 60Z" fill="#fff" stroke="#777" stroke-width="2" stroke-linejoin="round"/><path d="M60 26 94 60 60 94 26 60Z" fill="#f7c600"/>${s}`;
+const curl = a => `<g transform="rotate(${a} 60 60)"><path d="M36 46A28 28 0 0 1 74 36" fill="none" stroke="#fff" stroke-width="9"/><path d="M70 23 90 46 66 49Z" fill="#fff"/></g>`;
+const SIGNS = {
+  stop: ["Panneau stop", `<path d="M38 6H82L114 38V82L82 114H38L6 82V38Z" fill="#d0121b" stroke="#fff" stroke-width="4"/>${txt(60, 72, 34, "STOP", "#fff")}`],
+  cedez: ["Triangle pointe en bas, bord rouge", `<path d="M60 110 112 18H8Z" fill="#fff" stroke="#d0121b" stroke-width="11" stroke-linejoin="round"/>`],
+  droite: ["Triangle avec une croix noire", tri(black("M44 54 76 88M76 54 44 88"))],
+  ponct: ["Triangle avec une flèche verticale barrée d'un trait", tri(black("M60 92V52M42 74H78") + `<path d="M60 34 72 56H48Z" fill="#111"/>`)],
+  virage: ["Triangle avec une flèche courbée vers la droite", tri(black("M52 92V76Q52 62 68 62") + `<path d="M66 50 84 62 66 74Z" fill="#111"/>`)],
+  glissante: ["Triangle avec une voiture et des traces de glissade", tri(`<path d="M45 62 50 48H70L75 62V72H45Z" fill="#111"/><path d="M52 75Q42 82 52 88T50 95M68 75Q58 82 68 88T66 95" fill="none" stroke="#111" stroke-width="4"/>`)],
+  prio: ["Losange jaune bordé de blanc", diamond("")],
+  finprio: ["Losange jaune barré de noir", diamond(`<path d="M84 28 28 84M92 36 36 92" stroke="#111" stroke-width="4"/>`)],
+  interdit: ["Disque rouge avec une barre blanche horizontale", `<circle cx="60" cy="60" r="55" fill="#d0121b"/><path d="M24 50H96V70H24Z" fill="#fff"/>`],
+  giratoire: ["Disque bleu avec trois flèches en rond", `<circle cx="60" cy="60" r="55" fill="#0a4da2"/>${curl(0)}${curl(120)}${curl(240)}`],
+  station: ["Disque bleu bordé de rouge, une barre rouge", ring("#0a4da2", `<path d="M25 25 95 95" stroke="#d0121b" stroke-width="11"/>`)],
+  arret: ["Disque bleu bordé de rouge, deux barres rouges en croix", ring("#0a4da2", `<path d="M25 25 95 95M95 25 25 95" stroke="#d0121b" stroke-width="11"/>`)],
+  v50: ["Disque blanc bordé de rouge, nombre 50", ring("#fff", txt(60, 78, 50, "50"))],
+  zone30: ["Panneau carré zone 30", `<rect x="8" y="2" width="104" height="116" rx="6" fill="#fff" stroke="#777" stroke-width="2"/><circle cx="60" cy="46" r="32" fill="#fff" stroke="#d0121b" stroke-width="9"/>${txt(60, 57, 32, "30")}${txt(60, 108, 24, "ZONE")}`],
+};
+const sign = k => k ? `<svg class="fig" viewBox="0 0 120 120" role="img" aria-label="${SIGNS[k][0]}">${SIGNS[k][1]}</svg>` : "";
+
+// Image d'une question : panneau, photo agrandissable ou scène animée.
+function figure(q) {
+  const k = kind(q);
+  if (k === "text") return sign(q[5]);
+  if (k === "film") return `<div class="view"><canvas data-film="${ref(q)}" width="960" height="540" role="img" aria-label="${esc(FILMS[ref(q)])}"></canvas></div>`;
+  const c = CREDITS[ref(q)];
+  return `<div class="view"><button class="tap" data-a="zoom" data-n="${ref(q)}" aria-label="Agrandir la photo"><img src="photos/${ref(q)}.jpg" alt="Situation de conduite photographiée depuis la route"></button><button class="over" data-a="zoom" data-n="${ref(q)}">Agrandir</button></div><p class="cred">Photo : ${esc(c.by)}, ${esc(c.lic)}</p>`;
+}
+
+// ---- Zoom : molette, pincement, glisser, double appui ----
+const dlg = document.getElementById("zoom"), stage = document.getElementById("stage"), zimg = document.getElementById("zimg");
+const z = { s: 1, x: 0, y: 0 }, fingers = new Map();
+function place() {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  z.x = Math.min(0, Math.max(w * (1 - z.s), z.x)); z.y = Math.min(0, Math.max(h * (1 - z.s), z.y));
+  zimg.style.transform = `translate(${z.x}px,${z.y}px) scale(${z.s})`;
+}
+function zoomAt(f, x = stage.clientWidth / 2, y = stage.clientHeight / 2) {
+  const s = Math.min(6, Math.max(1, z.s * f)), k = s / z.s;
+  z.x = x - (x - z.x) * k; z.y = y - (y - z.y) * k; z.s = s; place();
+}
+function openZoom(n) { zimg.src = `photos/${n}.jpg`; Object.assign(z, { s: 1, x: 0, y: 0 }); fingers.clear(); dlg.showModal(); place(); }
+stage.addEventListener("wheel", e => { e.preventDefault(); zoomAt(e.deltaY < 0 ? 1.2 : 1 / 1.2, e.clientX, e.clientY); }, { passive: false });
+stage.addEventListener("dblclick", e => z.s > 1 ? zoomAt(1 / z.s) : zoomAt(2.5, e.clientX, e.clientY));
+stage.addEventListener("pointerdown", e => { try { stage.setPointerCapture(e.pointerId); } catch {} fingers.set(e.pointerId, [e.clientX, e.clientY]); });
+stage.addEventListener("pointermove", e => {
+  const old = fingers.get(e.pointerId); if (!old) return;
+  const other = [...fingers].find(([id]) => id !== e.pointerId)?.[1], now = [e.clientX, e.clientY];
+  if (other) { const gap = p => Math.max(1, Math.hypot(p[0] - other[0], p[1] - other[1])); zoomAt(gap(now) / gap(old), (now[0] + other[0]) / 2, (now[1] + other[1]) / 2); }
+  else { z.x += now[0] - old[0]; z.y += now[1] - old[1]; place(); }
+  fingers.set(e.pointerId, now);
+});
+for (const n of ["pointerup", "pointercancel"]) stage.addEventListener(n, e => fingers.delete(e.pointerId));
+document.getElementById("zin").onclick = () => zoomAt(1.5);
+document.getElementById("zout").onclick = () => zoomAt(1 / 1.5);
+document.getElementById("zclose").onclick = () => dlg.close();
+
+// ---- Accueil ----
+const arrow = `<svg viewBox="0 0 34 34" aria-hidden="true"><path d="M3 17H29M18 5 30 17 18 29" fill="none" stroke="#fff" stroke-width="5"/></svg>`;
+function home() {
+  leave();
+  const err = errors().length, seen = QUESTIONS.filter(q => store.stats[q[1]]).length, run = store.run;
+  const last = store.exams.slice(-5).reverse();
+  app.innerHTML = `<h1>Code moto ETM</h1>
+  <p>${QUESTIONS.length} questions corrigées, sans compte, sans pub et sans limite.</p>
+  ${run ? `<div class="exp row end"><span>${run.exam ? "Examen blanc" : "Entraînement"} en cours, question ${run.at + 1} sur ${run.items.length}</span><button class="go" data-a="resume">Reprendre</button></div>` : ""}
+  <div class="sign"><div>
+    <button data-a="train"><span><b>S'entraîner</b>À ton rythme, corrigé à chaque question</span><i>${QUESTIONS.length}</i>${arrow}</button>
+    <button data-a="exam"><span><b>Examen blanc</b>${SECONDS} s par question, ${PASS} bonnes réponses pour réussir</span><i>${EXAM}</i>${arrow}</button>
+  </div></div>
+  <h2>Ta progression</h2>
+  <p>${seen} questions vues sur ${QUESTIONS.length}, ${err} à revoir.</p>
+  <div class="row"><button data-a="errors" ${err ? "" : "disabled"}>Revoir mes erreurs (${err})</button><button data-a="facts">Chiffres à connaître</button></div>
+  ${last.length ? `<h2>Derniers examens blancs</h2><dl>${last.map(e => `<div><dt>${esc(e.date)}</dt><dd class="${e.score >= PASS ? "good" : "bad"}">${+e.score} / ${EXAM}</dd></div>`).join("")}</dl>` : ""}
+  <h2>S'entraîner par thème</h2>
+  <div class="list">${Object.entries(THEMES).map(([t, name]) => {
+    const list = QUESTIONS.filter(q => q[0] === t), ok = list.filter(q => store.stats[q[1]]?.last === 1).length;
+    return `<button data-a="theme" data-t="${t}"><b>${name}</b><small>${ok} réussies sur ${list.length}</small><div class="bar"><i style="width:${ok / list.length * 100}%"></i></div></button>`;
+  }).join("")}</div>
+  <h2>À savoir</h2>
+  <p class="mute">Les questions de l'examen ne sont pas publiques. Celles-ci sont originales et suivent le format de l'ETM, avec des scènes animées à la place des vidéos tournées sur route. Pour voir le style réel, Assurance Prévention propose <a href="https://www.assurance-prevention.fr/quiz-code-permis-moto-etm-test">8 questions présentées comme officielles</a>.</p>
+  <p class="mute">Ta progression reste sur cet appareil.</p>
+  <div class="row"><button data-a="credits">Crédits des photos</button><button data-a="reset">Effacer ma progression</button></div>`;
+  scrollTo(0, 0);
+}
+
+// ---- Série ----
+function start(list, exam) {
+  store.run = { exam, at: 0, items: list.map(q => ({ id: q[1], opts: shuffle([...q[2], ...q[3]]), pick: [], done: false })) };
+  save(); question();
+}
+let clock = 0, left = 0;
+const stopClock = () => { clearInterval(clock); clock = 0; };
+let stopFilm = null;
+const leave = () => { stopClock(); stopFilm?.(); stopFilm = null; if (dlg.open) dlg.close(); };
+function startClock() {
+  stopClock(); left = SECONDS;
+  clock = setInterval(() => {
+    left--; const el = document.getElementById("time");
+    if (el) { el.textContent = left + " s"; el.classList.toggle("bad", left <= 5); }
+    if (left <= 0) { if (dlg.open) dlg.close(); validate(); }
+  }, 1000);
+}
+function answers(it, reveal) {
+  const ok = byId.get(it.id)[2];
+  return `<div class="ans">${it.opts.map((o, i) => {
+    const on = it.pick.includes(o), good = ok.includes(o);
+    return `<button data-a="pick" data-i="${i}" aria-pressed="${on}" ${reveal ? "disabled" : ""} class="${reveal ? good ? "ok" : on ? "ko" : "" : ""}"><b>${"ABCD"[i]}</b><span>${esc(o)}</span>${reveal && (good || on) ? `<em>${good ? on ? "Juste" : "À cocher" : "Faux"}</em>` : ""}</button>`;
+  }).join("")}</div>`;
+}
+// Le bas de l'écran se redessine seul, pour ne pas relancer la scène ni recharger la photo.
+function zone() {
+  const r = store.run, it = r.items[r.at], q = byId.get(it.id), reveal = it.done && !r.exam;
+  document.getElementById("zone").innerHTML = `${q[2].length > 1 ? `<small>Plusieurs bonnes réponses</small>` : ""}
+  ${answers(it, reveal)}
+  <div aria-live="polite">${reveal ? `<div class="exp"><p><b class="${isOk(it) ? "good" : "bad"}">${isOk(it) ? "Bonne réponse" : "Mauvaise réponse"}</b></p><p>${esc(q[4])}</p></div>` : ""}</div>
+  <div class="row"><button class="go" id="next" data-a="${reveal ? "next" : "validate"}" ${reveal || it.pick.length ? "" : "disabled"}>${reveal ? r.at + 1 < r.items.length ? "Question suivante" : "Voir le résultat" : "Valider"}</button>${kind(q) === "film" && !r.exam ? `<button data-a="replay">Revoir la scène</button>` : ""}</div>`;
+}
+function question() {
+  leave();
+  const r = store.run, it = r.items[r.at], q = byId.get(it.id), film = kind(q) === "film";
+  app.innerHTML = `<div class="row end"><button data-a="home">Quitter</button><span>Question ${r.at + 1} sur ${r.items.length}</span>${r.exam ? `<span class="time" id="time">${SECONDS} s</span>` : `<small>${THEMES[q[0]]}</small>`}</div>
+  <div class="bar"><i style="width:${(r.at + 1) / r.items.length * 100}%"></i></div>
+  ${figure(q)}<div id="ask" ${film ? "hidden" : ""}><h1 class="q">${esc(q[1])}</h1><div id="zone"></div></div>${film ? `<p id="wait" class="mute">Observe la scène, la question arrive à la fin.</p>` : ""}`;
+  zone(); scrollTo(0, 0);
+  if (film) replay(); else if (r.exam) startClock();
+}
+function replay() {
+  const c = app.querySelector("[data-film]"); stopFilm?.();
+  c.scrollIntoView({ block: "nearest" });
+  stopFilm = playFilm(c, c.dataset.film, () => {
+    document.getElementById("wait")?.remove();
+    const ask = document.getElementById("ask");
+    if (ask.hidden) { ask.hidden = false; if (store.run.exam) startClock(); }
+  });
+}
+function pick(i) {
+  const r = store.run, it = r?.items[r.at]; if (!it || it.done || !it.opts[i] || document.getElementById("ask").hidden) return;
+  const o = it.opts[i], multi = byId.get(it.id)[2].length > 1;
+  it.pick = it.pick.includes(o) ? it.pick.filter(p => p !== o) : multi ? [...it.pick, o] : [o];
+  save(); zone();
+  app.querySelector(`[data-i="${i}"]`).focus({ preventScroll: true });
+}
+function validate() {
+  const r = store.run, it = r.items[r.at]; if (it.done) return;
+  it.done = true;
+  const s = store.stats[it.id] ||= { n: 0, last: 0 }; s.n++; s.last = isOk(it) ? 1 : 0;
+  save();
+  if (r.exam) next(); else { zone(); document.getElementById("next").focus({ preventScroll: true }); document.getElementById("next").scrollIntoView({ block: "nearest" }); }
+}
+function next() {
+  const r = store.run;
+  if (r.at + 1 < r.items.length) { r.at++; save(); question(); } else result();
+}
+let lastRun = null;
+function result() {
+  leave();
+  const r = lastRun = store.run, score = r.items.filter(isOk).length, wrong = r.items.filter(i => !isOk(i));
+  if (r.exam) store.exams.push({ date: new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }), score });
+  store.run = null; save();
+  const pass = score >= PASS;
+  app.innerHTML = `<h1>${r.exam ? pass ? "Examen blanc réussi" : "Examen blanc non réussi" : "Série terminée"}</h1>
+  <div class="score ${r.exam ? pass ? "good" : "bad" : ""}">${score} / ${r.items.length}</div>
+  <p>${r.exam ? pass ? `Le seuil est de ${PASS}. Refais quelques examens pour confirmer.` : `Il manque ${PASS - score} bonne${PASS - score > 1 ? "s" : ""} réponse${PASS - score > 1 ? "s" : ""} pour atteindre ${PASS}.` : wrong.length ? "Relis les explications, puis reprends tes erreurs." : "Aucune erreur sur cette série."}</p>
+  <div class="row">${wrong.length ? `<button class="go" data-a="retry">Refaire ces ${wrong.length} erreur${wrong.length > 1 ? "s" : ""}</button>` : ""}<button data-a="home">Accueil</button></div>
+  ${r.exam ? `<h2>Résultat par thème</h2><dl>${Object.entries(THEMES).map(([t, n]) => { const l = r.items.filter(i => byId.get(i.id)[0] === t); return `<div><dt>${n}</dt><dd>${l.filter(isOk).length} / ${l.length}</dd></div>`; }).join("")}</dl>` : ""}
+  ${wrong.length ? `<h2>Correction de tes erreurs</h2>${wrong.map(i => { const q = byId.get(i.id); return `<details><summary>${esc(q[1])}</summary>${figure(q)}${answers(i, true)}<p>${esc(q[4])}</p></details>`; }).join("")}` : ""}`;
+  app.querySelectorAll("[data-film]").forEach(c => drawFilm(c, c.dataset.film));
+  scrollTo(0, 0);
+}
+
+// ---- Chiffres ----
+const SP = "https://www.service-public.gouv.fr/particuliers/vosdroits/";
+const FACTS = [
+  ["L'examen", SP + "F31083", "Service Public, permis A2", [["Questions", "40"], ["Pour réussir", "35 bonnes réponses"], ["Prix", "30 €"], ["Validité", "5 ans maximum"], ["Moto A2", "35 kW et 0,2 kW/kg maximum"]]],
+  ["Vitesses maximales", SP + "F19460", "Service Public, vitesse", [["Autoroute", "130, pluie 110, probatoire 110"], ["Deux chaussées séparées", "110, pluie 100, probatoire 100"], ["Double sens sans séparateur", "80"], ["Agglomération", "50"], ["Visibilité sous 50 m", "50 partout"]]],
+  ["Points perdus pour excès de vitesse", SP + "F19460", "Service Public, vitesse", [["Moins de 5 km/h", "0 point"], ["De 5 à 19 km/h", "1 point"], ["De 20 à 29 km/h", "2 points"], ["De 30 à 39 km/h", "3 points"], ["De 40 à 49 km/h", "4 points"], ["50 km/h et plus", "6 points, délit"]]],
+  ["Alcool", SP + "F2881", "Service Public, alcool", [["Permis probatoire", "interdit dès 0,2 g/L"], ["Autres conducteurs", "interdit dès 0,5 g/L"], ["Délit", "dès 0,8 g/L"], ["Retrait", "6 points"]]],
+  ["Équipement", SP + "F34168", "Service Public, équipements moto", [["Sans casque", "135 € et 3 points"], ["Sans gants certifiés", "68 € et 1 point"], ["Téléphone ou écouteurs", "135 € et 3 points"]]],
+  ["Inter-files", "https://www.legifrance.gouv.fr/", "Code de la route, article R. 412-11-3, à chercher sur Légifrance", [["Vitesse maximale", "50 km/h"], ["Si une file est arrêtée", "30 km/h"], ["Route", "limitée à 70 km/h ou plus, terre-plein"], ["Infraction", "135 € et 3 points"]]],
+  ["Statistiques 2025", "https://www.onisr.securite-routiere.gouv.fr/etat-de-linsecurite-routiere/bilans-annuels-de-la-securite-routiere/bilan-2025-de-la-securite-routiere", "ONISR, bilan définitif 2025, deux-roues motorisés en métropole", [["Part du trafic motorisé", "moins de 2 %"], ["Part des tués", "21 %"], ["Part des blessés graves", "31 %"], ["Personnes tuées", "697, dont 579 à moto"], ["Tués sans tiers impliqué", "42 %"], ["Tués hors agglomération", "61 %"], ["Hommes parmi les tués", "93 %"], ["Tués de 18 à 34 ans", "37 %"]]],
+  ["Facteurs d'accident mortel, tous usagers", "https://www.onisr.securite-routiere.gouv.fr/etat-de-linsecurite-routiere/bilans-annuels-de-la-securite-routiere/bilan-2025-de-la-securite-routiere", "ONISR, présumés responsables, bilan 2025", [["Vitesse", "29 %"], ["Alcool", "21 %"], ["Inattention", "13 %"], ["Stupéfiants", "11 %"]]],
+  ["Contrôle technique", SP + "F37538", "Service Public, catégorie L", [["Premier contrôle", "6 mois avant les 5 ans"], ["Ensuite", "tous les 3 ans"]]],
+];
+function facts() {
+  app.innerHTML = `<button data-a="home">Accueil</button><h1 style="margin-top:20px">Chiffres à connaître</h1><p class="mute">Consultés le 1er janvier 2027. Le lien sous chaque liste mène à la source.</p>
+  ${FACTS.map(([t, url, name, rows]) => `<h2>${t}</h2><dl>${rows.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl><p><a href="${url}">${name}</a></p>`).join("")}`;
+  scrollTo(0, 0);
+}
+
+function credits() {
+  app.innerHTML = `<button data-a="home">Accueil</button><h1 style="margin-top:20px">Crédits des photos</h1><p class="mute">Photos de Wikimedia Commons, réduites et compressées, diffusées sous la licence indiquée. Les scènes animées ont été dessinées pour cette application.</p>
+  <dl>${Object.values(CREDITS).map(c => `<div><dt><a href="${esc(c.page)}">${esc(c.title)}</a><br><small>${esc(c.by)}</small></dt><dd>${c.licurl ? `<a href="${esc(c.licurl)}">${esc(c.lic)}</a>` : esc(c.lic)}</dd></div>`).join("")}</dl>`;
+  scrollTo(0, 0);
+}
+
+const ACT = {
+  home, facts, credits, validate, next, replay,
+  zoom: b => openZoom(b.dataset.n),
+  resume: () => store.run.items[store.run.at].done && store.run.exam ? next() : question(),
+  train: () => start(fresh(QUESTIONS), false),
+  exam: () => start(drawExam(), true),
+  errors: () => start(shuffle(errors()), false),
+  theme: b => start(fresh(QUESTIONS.filter(q => q[0] === b.dataset.t)), false),
+  retry: () => start(shuffle(lastRun.items.filter(i => !isOk(i)).map(i => byId.get(i.id))), false),
+  pick: b => pick(+b.dataset.i),
+  reset: b => { if (b.dataset.sure) { store = { stats: {}, exams: [], run: null }; save(); home(); } else { b.dataset.sure = 1; b.textContent = "Confirmer l'effacement définitif"; } },
+};
+app.addEventListener("click", e => { const b = e.target.closest("button[data-a]"); if (b && !b.disabled) ACT[b.dataset.a](b); });
+addEventListener("keydown", e => {
+  if (dlg.open) return;
+  const i = "abcd".indexOf(e.key.toLowerCase());
+  if (e.key.length === 1 && i >= 0 && !e.ctrlKey && !e.metaKey && !e.altKey && app.querySelector(".ans button:not(:disabled)")) pick(i);
+});
+home();
+}
+</script>
+</body>
+</html>
