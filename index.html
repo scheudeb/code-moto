@@ -65,7 +65,7 @@ dialog::backdrop{background:#05080d}
 <script>
 {
 const app = document.getElementById("app");
-const EXAM = 40, FILM_N = 8, PHOTO_N = 14, PASS = 35, SECONDS = 30, KEY = "code-moto-etm-v1";
+const EXAM = 40, FILM_N = 7, PHOTO_N = 9, PASS = 35, SECONDS = 30, KEY = "code-moto-etm-v1";
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
 // ---- Sauvegarde sur l'appareil ----
@@ -80,8 +80,9 @@ const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { cons
 const isOk = i => { const ok = byId.get(i.id)[2]; return i.pick.length === ok.length && i.pick.every(p => ok.includes(p)); };
 const errors = () => QUESTIONS.filter(q => store.stats[q[1]]?.last === 0);
 
-// Les questions jamais vues ou les moins vues sortent en premier.
-const fresh = list => shuffle(list).sort((a, b) => (store.stats[a[1]]?.n || 0) - (store.stats[b[1]]?.n || 0));
+// Les questions jamais vues ou les moins vues sortent en premier, puis celles vues il y a le plus longtemps.
+const seen = (q, k) => store.stats[q[1]]?.[k] || 0;
+const fresh = list => shuffle(list).sort((a, b) => seen(a, "n") - seen(b, "n") || seen(a, "at") - seen(b, "at"));
 
 const kind = q => q[5]?.startsWith("film:") ? "film" : q[5]?.startsWith("photo:") ? "photo" : "text";
 const ref = q => q[5].split(":")[1];
@@ -95,7 +96,12 @@ function drawExam() {
   });
   let left = need - parts.reduce((s, p) => s + p.n, 0);
   for (const p of [...parts].sort((a, b) => b.rest - a.rest)) if (left-- > 0) p.n++;
-  const some = (k, n) => fresh(QUESTIONS.filter(q => kind(q) === k)).slice(0, n);
+  // Une même photo ou une même scène ne sort qu'une fois par examen, et de préférence pas à l'examen suivant.
+  const last = list => Math.max(...list.map(q => seen(q, "at") || Math.sign(seen(q, "n"))));
+  const some = (k, n) => {
+    const groups = Object.values(QUESTIONS.filter(q => kind(q) === k).reduce((o, q) => ((o[q[5]] ||= []).push(q), o), {}));
+    return shuffle(groups).sort((a, b) => last(a) - last(b)).slice(0, n).map(g => fresh(g)[0]);
+  };
   return shuffle([...some("film", FILM_N), ...some("photo", PHOTO_N), ...parts.flatMap(p => p.list.slice(0, p.n))]);
 }
 
@@ -106,7 +112,29 @@ const txt = (x, y, size, t, c = "#111") => `<text x="${x}" y="${y}" font-size="$
 const black = d => `<path d="${d}" fill="none" stroke="#111" stroke-width="8"/>`;
 const diamond = s => `<path d="M60 6 114 60 60 114 6 60Z" fill="#fff" stroke="#777" stroke-width="2" stroke-linejoin="round"/><path d="M60 26 94 60 60 94 26 60Z" fill="#f7c600"/>${s}`;
 const curl = a => `<g transform="rotate(${a} 60 60)"><path d="M36 46A28 28 0 0 1 74 36" fill="none" stroke="#fff" stroke-width="9"/><path d="M70 23 90 46 66 49Z" fill="#fff"/></g>`;
+const square = s => `<rect x="5" y="5" width="110" height="110" rx="8" fill="#0a4da2" stroke="#fff" stroke-width="3"/>${s}`;
+const disc = s => `<circle cx="60" cy="60" r="55" fill="#0a4da2"/>${s}`;
+const arr = (x, from, to, c = "#111") => { const d = Math.sign(to - from); return `<path d="M${x} ${from}V${to}" stroke="${c}" stroke-width="8"/><path d="M${x} ${to + d * 8} ${x + 10} ${to - d * 9}H${x - 10}Z" fill="${c}"/>`; };
+const auto = (x, c) => `<path d="M${x - 15} 62 ${x - 10} 47H${x + 10}L${x + 15} 62V76H${x - 15}Z" fill="${c}"/><path d="M${x - 14} 76h7v6h-7zM${x + 7} 76h7v6h-7z" fill="${c}"/><path d="M${x - 9} 60 ${x - 6} 51H${x + 6}L${x + 9} 60Z" fill="#fff"/>`;
+const kid = (x, k) => `<g transform="translate(${x} 94) scale(${k})" fill="none" stroke="#111" stroke-width="6" stroke-linecap="round"><circle cx="2" cy="-43" r="3.5" fill="#111"/><path d="M0-34-2-18-11-2M-2-18 8-10 6 0M0-32-11-24M0-32 10-25"/></g>`;
 const SIGNS = {
+  depasse: ["Disque bordé de rouge, une voiture rouge à gauche d'une voiture noire", ring("#fff", `${auto(40, "#d0121b")}${auto(80, "#111")}`)],
+  double: ["Triangle avec deux flèches verticales de sens opposés", tri(`${arr(49, 54, 92)}${arr(71, 92, 54)}`)],
+  feux: ["Triangle avec trois ronds rouge, orange et vert", tri(`<rect x="49" y="40" width="22" height="56" rx="6" fill="#111"/><circle cx="60" cy="50" r="7" fill="#e3222b"/><circle cx="60" cy="68" r="7" fill="#ffb000"/><circle cx="60" cy="86" r="7" fill="#1fae5b"/>`)],
+  rond: ["Triangle avec trois flèches noires en rond", tri(`<g transform="matrix(-1 0 0 1 120 0)">` + [0, 120, 240].map(a => `<g transform="rotate(${a} 60 71)"><path d="M45 63A17 17 0 0 1 68 56" fill="none" stroke="#111" stroke-width="6"/><path d="M66 48 79 62 63 65Z" fill="#111"/></g>`).join("") + "</g>")],
+  impasse: ["Carré bleu avec un trait blanc vertical fermé par une barre rouge", square(`<path d="M52 44H68V104H52Z" fill="#fff"/><path d="M32 26H88V44H32Z" fill="#d0121b" stroke="#fff" stroke-width="3"/>`)],
+  unique: ["Carré bleu avec une flèche blanche verticale", square(`<path d="M51 104V52H34L60 18 86 52H69V104Z" fill="#fff"/>`)],
+  obldroite: ["Disque bleu avec une flèche blanche vers la droite", disc(`<path d="M22 52H62V34L98 60 62 86V68H22Z" fill="#fff"/>`)],
+  min30: ["Disque bleu, nombre 30 en blanc", disc(txt(60, 78, 50, "30", "#fff"))],
+  fin50: ["Disque blanc, nombre 50 gris barré de noir", `<circle cx="60" cy="60" r="54" fill="#fff" stroke="#111" stroke-width="3"/>${txt(60, 78, 50, "50", "#777")}<path d="M94 20 20 94M101 27 27 101" stroke="#111" stroke-width="4"/>`],
+  cede15: ["Disque bordé de rouge, flèche rouge vers le haut et flèche noire vers le bas", ring("#fff", `${arr(44, 34, 88)}${arr(74, 88, 34, "#d0121b")}`)],
+  nomoto: ["Disque bordé de rouge avec une silhouette de moto", ring("#fff", `<g fill="none" stroke="#111" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><circle cx="39" cy="74" r="11"/><circle cx="81" cy="74" r="11"/><path d="M39 74 52 58H70L81 74M70 58 66 46H75M50 58H36M52 72H66"/></g>`)],
+  virages: ["Triangle avec une flèche en zigzag, d'abord vers la droite", tri(black("M52 94V86L68 74 52 62V54") + `<path d="M52 36 64 56H40Z" fill="#111"/>`)],
+  retrecie: ["Triangle avec deux traits qui se rapprochent", tri(black("M42 94V80L51 66V46M78 94V80L69 66V46"))],
+  dosdane: ["Triangle avec une bosse noire", tri(`<path d="M28 90H40Q60 52 80 90H92V94H28Z" fill="#111"/>`)],
+  travaux: ["Triangle à fond jaune avec un ouvrier et un tas", tri(`<circle cx="57" cy="45" r="5.5" fill="#111"/><path d="M55 54 49 72 41 92M49 72 59 92M54 57 68 68M46 54 76 82" fill="none" stroke="#111" stroke-width="6" stroke-linecap="round"/><path d="M66 94Q77 74 90 94Z" fill="#111"/>`).replace('fill="#fff"', 'fill="#f7c600"')],
+  enfants: ["Triangle avec deux enfants qui courent", tri(kid(47, 1) + kid(73, .85))],
+  passage: ["Carré bleu, triangle blanc avec un piéton sur un passage", square(`<path d="M60 16 106 98H14Z" fill="#fff"/><circle cx="60" cy="42" r="5.5" fill="#111"/><path d="M60 50V68L50 86M60 68 70 86M60 53 49 64M60 53 71 62" fill="none" stroke="#111" stroke-width="6" stroke-linecap="round"/><path d="M30 92H42M50 92H70M78 92H90" stroke="#111" stroke-width="5"/>`)],
   stop: ["Panneau stop", `<path d="M38 6H82L114 38V82L82 114H38L6 82V38Z" fill="#d0121b" stroke="#fff" stroke-width="4"/>${txt(60, 72, 34, "STOP", "#fff")}`],
   cedez: ["Triangle pointe en bas, bord rouge", `<path d="M60 110 112 18H8Z" fill="#fff" stroke="#d0121b" stroke-width="11" stroke-linejoin="round"/>`],
   droite: ["Triangle avec une croix noire", tri(black("M44 54 76 88M76 54 44 88"))],
@@ -116,7 +144,7 @@ const SIGNS = {
   prio: ["Losange jaune bordé de blanc", diamond("")],
   finprio: ["Losange jaune barré de noir", diamond(`<path d="M84 28 28 84M92 36 36 92" stroke="#111" stroke-width="4"/>`)],
   interdit: ["Disque rouge avec une barre blanche horizontale", `<circle cx="60" cy="60" r="55" fill="#d0121b"/><path d="M24 50H96V70H24Z" fill="#fff"/>`],
-  giratoire: ["Disque bleu avec trois flèches en rond", `<circle cx="60" cy="60" r="55" fill="#0a4da2"/>${curl(0)}${curl(120)}${curl(240)}`],
+  giratoire: ["Disque bleu avec trois flèches en rond", `<circle cx="60" cy="60" r="55" fill="#0a4da2"/><g transform="matrix(-1 0 0 1 120 0)">${curl(0)}${curl(120)}${curl(240)}</g>`],
   station: ["Disque bleu bordé de rouge, une barre rouge", ring("#0a4da2", `<path d="M25 25 95 95" stroke="#d0121b" stroke-width="11"/>`)],
   arret: ["Disque bleu bordé de rouge, deux barres rouges en croix", ring("#0a4da2", `<path d="M25 25 95 95M95 25 25 95" stroke="#d0121b" stroke-width="11"/>`)],
   v50: ["Disque blanc bordé de rouge, nombre 50", ring("#fff", txt(60, 78, 50, "50"))],
@@ -165,7 +193,7 @@ document.getElementById("zclose").onclick = () => dlg.close();
 const arrow = `<svg viewBox="0 0 34 34" aria-hidden="true"><path d="M3 17H29M18 5 30 17 18 29" fill="none" stroke="#fff" stroke-width="5"/></svg>`;
 function home() {
   leave();
-  const err = errors().length, seen = QUESTIONS.filter(q => store.stats[q[1]]).length, run = store.run;
+  const err = errors().length, done = QUESTIONS.filter(q => store.stats[q[1]]).length, run = store.run;
   const last = store.exams.slice(-5).reverse();
   app.innerHTML = `<h1>Code moto ETM</h1>
   <p>${QUESTIONS.length} questions corrigées, sans compte, sans pub et sans limite.</p>
@@ -175,7 +203,7 @@ function home() {
     <button data-a="exam"><span><b>Examen blanc</b>${SECONDS} s par question, ${PASS} bonnes réponses pour réussir</span><i>${EXAM}</i>${arrow}</button>
   </div></div>
   <h2>Ta progression</h2>
-  <p>${seen} questions vues sur ${QUESTIONS.length}, ${err} à revoir.</p>
+  <p>${done} questions vues sur ${QUESTIONS.length}, ${err} à revoir.</p>
   <div class="row"><button data-a="errors" ${err ? "" : "disabled"}>Revoir mes erreurs (${err})</button><button data-a="facts">Chiffres à connaître</button></div>
   ${last.length ? `<h2>Derniers examens blancs</h2><dl>${last.map(e => `<div><dt>${esc(e.date)}</dt><dd class="${e.score >= PASS ? "good" : "bad"}">${+e.score} / ${EXAM}</dd></div>`).join("")}</dl>` : ""}
   <h2>S'entraîner par thème</h2>
@@ -250,7 +278,7 @@ function pick(i) {
 function validate() {
   const r = store.run, it = r.items[r.at]; if (it.done) return;
   it.done = true;
-  const s = store.stats[it.id] ||= { n: 0, last: 0 }; s.n++; s.last = isOk(it) ? 1 : 0;
+  const s = store.stats[it.id] ||= { n: 0, last: 0 }; s.n++; s.at = Date.now(); s.last = isOk(it) ? 1 : 0;
   save();
   if (r.exam) next(); else { zone(); document.getElementById("next").focus({ preventScroll: true }); document.getElementById("next").scrollIntoView({ block: "nearest" }); }
 }
@@ -281,6 +309,7 @@ const FACTS = [
   ["L'examen", SP + "F31083", "Service Public, permis A2", [["Questions", "40"], ["Pour réussir", "35 bonnes réponses"], ["Prix", "30 €"], ["Validité", "5 ans maximum"], ["Moto A2", "35 kW et 0,2 kW/kg maximum"]]],
   ["Vitesses maximales", SP + "F19460", "Service Public, vitesse", [["Autoroute", "130, pluie 110, probatoire 110"], ["Deux chaussées séparées", "110, pluie 100, probatoire 100"], ["Double sens sans séparateur", "80"], ["Agglomération", "50"], ["Visibilité sous 50 m", "50 partout"]]],
   ["Points perdus pour excès de vitesse", SP + "F19460", "Service Public, vitesse", [["Moins de 5 km/h", "0 point"], ["De 5 à 19 km/h", "1 point"], ["De 20 à 29 km/h", "2 points"], ["De 30 à 39 km/h", "3 points"], ["De 40 à 49 km/h", "4 points"], ["50 km/h et plus", "6 points, délit"]]],
+  ["Points perdus, autres infractions", SP + "F31551", "Service Public, barème des points", [["Chevaucher une ligne continue", "1 point"], ["Franchir une ligne continue", "3 points"], ["Distance de sécurité, clignotant oublié", "3 points"], ["Bande d'arrêt d'urgence", "3 points"], ["Feu rouge, stop, refus de priorité", "4 points"], ["Priorité refusée à un piéton", "6 points"], ["Stupéfiants", "6 points, 9 avec alcool"]]],
   ["Alcool", SP + "F2881", "Service Public, alcool", [["Permis probatoire", "interdit dès 0,2 g/L"], ["Autres conducteurs", "interdit dès 0,5 g/L"], ["Délit", "dès 0,8 g/L"], ["Retrait", "6 points"]]],
   ["Équipement", SP + "F34168", "Service Public, équipements moto", [["Sans casque", "135 € et 3 points"], ["Sans gants certifiés", "68 € et 1 point"], ["Téléphone ou écouteurs", "135 € et 3 points"]]],
   ["Inter-files", "https://www.legifrance.gouv.fr/", "Code de la route, article R. 412-11-3, à chercher sur Légifrance", [["Vitesse maximale", "50 km/h"], ["Si une file est arrêtée", "30 km/h"], ["Route", "limitée à 70 km/h ou plus, terre-plein"], ["Infraction", "135 € et 3 points"]]],
@@ -289,7 +318,7 @@ const FACTS = [
   ["Contrôle technique", SP + "F37538", "Service Public, catégorie L", [["Premier contrôle", "6 mois avant les 5 ans"], ["Ensuite", "tous les 3 ans"]]],
 ];
 function facts() {
-  app.innerHTML = `<button data-a="home">Accueil</button><h1 style="margin-top:20px">Chiffres à connaître</h1><p class="mute">Consultés le 1er janvier 2027. Le lien sous chaque liste mène à la source.</p>
+  app.innerHTML = `<button data-a="home">Accueil</button><h1 style="margin-top:20px">Chiffres à connaître</h1><p class="mute">Consultés les 1er et 2 janvier 2027. Le lien sous chaque liste mène à la source.</p>
   ${FACTS.map(([t, url, name, rows]) => `<h2>${t}</h2><dl>${rows.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl><p><a href="${url}">${name}</a></p>`).join("")}`;
   scrollTo(0, 0);
 }
